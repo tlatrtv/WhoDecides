@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Decides Ohio? Defiance County</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Big+Shoulders+Display:wght@700;800;900&family=Open+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --blue: #0759e7;
+      --blue2: #0b66ef;
+      --navy: #071a3d;
+      --paper: #f8f3e9;
+      --yellow: #ffd31f;
+      --orange: #ff6c2f;
+      --pink: #ef5ba1;
+      --green: #69b84f;
+      --lav: #aeb3ff;
+      --white: #fffdf8;
+      --ink: #071a3d;
+      --muted: #5d6880;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255,255,255,.07), transparent 22%),
+        linear-gradient(180deg, var(--blue2), var(--blue));
+      font-family: "Open Sans", sans-serif;
+    }
+    button { font: inherit; }
+    .wrap { width: min(1420px, calc(100% - 40px)); margin: 0 auto; }
+
+    header { padding: 34px 0 26px; color: white; }
+    .brand-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .badge {
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--navy);
+      background: var(--yellow);
+      box-shadow: 7px 7px 0 var(--navy);
+      color: var(--navy);
+      font-family: "Anton", sans-serif;
+      font-size: 28px;
+      line-height: .88;
+      text-align: center;
+      transform: rotate(-1.5deg);
+    }
+    h1 {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 9px;
+      font-family: "Big Shoulders Display", sans-serif;
+      font-size: clamp(48px, 6.5vw, 96px);
+      font-weight: 900;
+      line-height: .88;
+      letter-spacing: -.03em;
+      text-transform: uppercase;
+    }
+    .hero-word {
+      display: inline-block;
+      padding: .03em .14em .09em;
+      color: var(--navy);
+      border: 2px solid var(--navy);
+      box-shadow: 5px 5px 0 var(--navy);
+    }
+    .who { background: var(--pink); transform: rotate(-.6deg); }
+    .ohio { background: var(--yellow); transform: rotate(.35deg); }
+    .year { background: var(--orange); transform: rotate(-.2deg); }
+    .subtitle {
+      width: fit-content;
+      margin: 18px 0 0 120px;
+      padding: 8px 12px;
+      background: var(--navy);
+      box-shadow: 4px 4px 0 var(--yellow);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .035em;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+
+    .dashboard {
+      margin-bottom: 34px;
+      overflow: hidden;
+      border: 3px solid var(--navy);
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: 10px 10px 0 rgba(7,26,61,.28);
+    }
+    .county-head {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 24px 18px;
+      border-bottom: 3px solid var(--navy);
+      background: var(--white);
+    }
+    .county-kicker {
+      display: table;
+      margin-bottom: 6px;
+      padding: 4px 8px;
+      background: var(--yellow);
+      box-shadow: 3px 3px 0 var(--orange);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0;
+      font-family: "Anton", sans-serif;
+      font-size: clamp(34px, 4vw, 58px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: .01em;
+      text-transform: uppercase;
+    }
+    .status {
+      max-width: 290px;
+      padding: 10px 12px;
+      border: 2px solid var(--navy);
+      background: var(--orange);
+      box-shadow: 4px 4px 0 var(--navy);
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.35;
+      text-align: center;
+      text-transform: uppercase;
+      transform: rotate(.5deg);
+    }
+
+    .content { padding: 20px; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-card {
+      min-height: 112px;
+      padding: 14px 15px;
+      border: 2px solid var(--navy);
+      background: var(--navy);
+      box-shadow: 4px 4px 0 rgba(7,26,61,.22);
+      color: white;
+    }
+    .metric-card.pink { background: #f7b5d2; color: var(--navy); transform: rotate(-.25deg); }
+    .metric-card.yellow { background: #ffe98a; color: var(--navy); transform: rotate(.2deg); }
+    .metric-card.lav { background: var(--lav); color: var(--navy); }
+    .metric-label {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+    .metric-value {
+      margin-top: 7px;
+      font-family: "Anton", sans-serif;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 400;
+      line-height: 1;
+    }
+    .metric-detail { margin-top: 7px; font-size: 10px; font-weight: 700; line-height: 1.35; }
+
+    .section-label {
+      display: table;
+      margin: 26px 0 10px;
+      padding: 5px 8px 6px;
+      background: var(--yellow);
+      box-shadow: 3px 3px 0 var(--orange);
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, .8fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .chart-card {
+      min-width: 0;
+      padding: 14px;
+      border: 2px solid var(--navy);
+      background: var(--white);
+      box-shadow: 5px 5px 0 rgba(7,26,61,.18);
+    }
+    .chart-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    h3 {
+      margin: 0;
+      font-family: "Big Shoulders Display", sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .chart-sub { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .view-toggle { display: flex; flex-wrap: wrap; gap: 5px; }
+    .view-toggle button {
+      padding: 7px 9px;
+      border: 2px solid var(--navy);
+      background: white;
+      color: var(--navy);
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .view-toggle button.active { background: var(--yellow); box-shadow: 2px 2px 0 var(--navy); }
+    #age-chart { width: 100%; height: 440px; }
+    #trend-chart { width: 100%; height: 260px; }
+
+    .representation-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .share-card {
+      padding: 18px;
+      border: 2px solid var(--navy);
+      background: var(--navy);
+      box-shadow: 5px 5px 0 var(--pink);
+      color: white;
+    }
+    .share-card h3 { color: white; }
+    .share-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .share-box { padding: 12px; border: 2px solid var(--navy); color: var(--navy); }
+    .share-box.first { background: var(--lav); transform: rotate(-.4deg); }
+    .share-box.second { background: var(--pink); transform: rotate(.35deg); }
+    .share-year { font-size: 10px; font-weight: 900; text-transform: uppercase; }
+    .share-value { margin-top: 5px; font-family: "Anton", sans-serif; font-size: 42px; line-height: 1; }
+    .share-change {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,.24);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .share-change strong { color: var(--yellow); }
+    .pending-card {
+      flex: 1;
+      padding: 18px;
+      border: 2px solid var(--navy);
+      background: #fff8dc;
+      box-shadow: 5px 5px 0 var(--orange);
+    }
+    .pending-tag {
+      display: table;
+      margin-bottom: 10px;
+      padding: 4px 7px;
+      background: var(--orange);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .formula {
+      margin: 14px 0;
+      padding: 13px;
+      border: 2px solid var(--navy);
+      background: white;
+      font-family: "Anton", sans-serif;
+      font-size: 21px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .pending-card p { margin: 8px 0 0; font-size: 11px; line-height: 1.5; }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .readout {
+      padding: 18px;
+      border: 2px solid var(--navy);
+      background: var(--navy);
+      color: white;
+      box-shadow: 5px 5px 0 var(--yellow);
+    }
+    .readout h3 { color: var(--yellow); }
+    .readout p { margin: 10px 0 0; font-size: 12px; line-height: 1.6; }
+    .readout strong { color: var(--pink); }
+    .method {
+      padding: 18px;
+      border: 2px solid var(--navy);
+      background: var(--white);
+      box-shadow: 5px 5px 0 rgba(7,26,61,.18);
+    }
+    .method p { margin: 8px 0 0; font-size: 10px; line-height: 1.5; }
+    .method .warning { color: #a43d18; font-weight: 800; }
+
+    footer {
+      padding: 16px 20px 20px;
+      border-top: 1px solid rgba(7,26,61,.2);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1050px) {
+      .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .story-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .representation-panel { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 20px, 1420px); }
+      header { padding-top: 20px; }
+      .badge { width: 65px; height: 65px; font-size: 21px; box-shadow: 4px 4px 0 var(--navy); }
+      .subtitle { margin-left: 0; }
+      .county-head { align-items: flex-start; flex-direction: column; }
+      .status { max-width: none; }
+      .content { padding: 12px; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .representation-panel { display: flex; }
+      .chart-title-row { flex-direction: column; }
+      #age-chart { height: 400px; }
+    }
+    @media (max-width: 460px) {
+      h1 { font-size: 40px; }
+      .metric-grid, .share-compare { grid-template-columns: 1fr; }
+      .metric-card { min-height: 98px; }
+      #age-chart { height: 430px; }
+    }
+  
+.people-hero{background:var(--navy);color:var(--paper);padding:clamp(14px,3vw,42px);border:2px solid var(--navy);box-shadow:5px 5px 0 var(--pink)}
+.people-hero .accent{width:96px;height:8px;background:var(--yellow);margin-bottom:12px}
+.people-hero h2{font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:clamp(48px,10vw,116px)}
+.people-hero .subtitle{margin:12px 0;box-shadow:none;padding:0;font-size:clamp(14px,2vw,24px);text-transform:none}
+.people-hero .eyebrow{color:var(--yellow);font-size:12px;font-weight:800}
+.cohort-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.cohort .age{background:var(--paper);color:var(--navy);padding:6px 0;font-family:Anton,sans-serif;font-size:clamp(16px,3vw,28px)}
+.cohort .generation{display:none}
+.cohort .population,.cohort .turnout,.cohort .voters{margin-top:6px;font-size:clamp(10px,1.4vw,16px)}
+.cohort .turnout{color:#ff8dbf;font-weight:800}
+#people-chart{height:clamp(390px,53vw,620px);width:100%}
+.people-hero .legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:12px}
+.people-hero .person{display:inline-block;width:10px;height:10px;background:var(--paper);margin-right:5px}
+.people-hero .voted-key{background:var(--pink)}
+.people-hero .notes{margin-top:14px;font-size:12px;line-height:1.5}
+
+@media(min-width:1051px){
+header{padding:12px 0}.badge{width:52px;height:52px;font-size:18px}h1{font-size:48px}
+header .subtitle{margin:8px 0 0 75px}.county-head{padding:8px 14px}.county-head h2{font-size:29px}
+.content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:12px;align-items:start}
+.people-hero{padding:16px}.people-hero h2{font-size:clamp(45px,5vw,80px)}
+#people-chart{height:clamp(250px,35vh,385px)}
+.county-analysis .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.metric-card{min-height:0;padding:6px}.metric-value{font-size:24px}.metric-detail{font-size:9px}
+.section-label{margin:9px 0 6px}.story-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.bottom-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.chart-card,.share-card,.pending-card,.method,.readout{padding:8px}
+h3{font-size:19px}.chart-title-row{flex-wrap:wrap}
+.share-value{font-size:25px}.share-box{padding:5px}.share-change,.formula,.readout p{font-size:11px;margin-top:5px}
+.formula{margin:5px 0;padding:5px}.representation-panel{gap:6px}
+#age-chart{height:235px}#trend-chart{height:125px}footer{padding:6px 12px}
+}
+</style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand-row">
+      <div class="badge" aria-hidden="true">RTV<br>DATA</div>
+      <h1>
+        <span class="hero-word who">Who decides?</span>
+        <span class="hero-word ohio">Ohio</span>
+        <span class="hero-word year">2026</span>
+      </h1>
+    </div>
+    <div class="subtitle">Work-in-progress county readout using current voter-file history</div>
+  </header>
+
+  <main class="dashboard wrap">
+    <div class="county-head">
+      <div>
+        <div class="county-kicker">State Senate District 01 example</div>
+        <h2>Defiance County, Ohio</h2>
+      </div>
+      <div class="status">Preliminary data<br>1 of 10 counties reporting</div>
+    </div>
+
+    <div class="content">
+<section class="people-hero" aria-label="Defiance City voter participation">
+    <div class="accent" aria-hidden="true"></div>
+    <h2>Who shows up?</h2>
+    <p class="subtitle">Defiance City, Ohio | 2026 general election</p>
+    <p class="eyebrow">Preliminary voter-file data · 1 icon ≈ 50 people</p>
+
+    <section class="cohort-grid" aria-label="Age cohort estimates">
+      <article class="cohort">
+        <div class="age">18–29</div>
+        <div class="generation">Young adults</div>
+        <div class="population">2,795 CVAP</div><div class="turnout">19.7% recorded / CVAP</div><div class="voters">550 recorded voters</div>
+      </article>
+      <article class="cohort">
+        <div class="age">30–44</div>
+        <div class="generation">Millennial-age</div>
+        <div class="population">3,210 CVAP</div><div class="turnout">33.8% recorded / CVAP</div><div class="voters">1,085 recorded voters</div>
+      </article>
+      <article class="cohort">
+        <div class="age">45–64</div>
+        <div class="generation">Gen X-age</div>
+        <div class="population">4,002 CVAP</div><div class="turnout">47.1% recorded / CVAP</div><div class="voters">1,884 recorded voters</div>
+      </article>
+      <article class="cohort">
+        <div class="age">65+</div>
+        <div class="generation">Boomer-age+</div>
+        <div class="population">3,743 CVAP</div><div class="turnout">70.5% recorded / CVAP</div><div class="voters">2,638 recorded voters</div>
+      </article>
+    </section>
+
+    <div id="people-chart" role="img" aria-label="Four bottom-aligned stacks of people. The 45 to 64 cohort is tallest. Pink figures show recorded voters. Pale figures show the remainder of estimated citizen voting-age population."></div>
+
+    <div class="legend" aria-label="Legend">
+      <span class="key"><span class="person voted-key" aria-hidden="true"></span>Voted</span>
+      <span class="key"><span class="person nonvoter-key" aria-hidden="true"></span>Remainder of estimated CVAP</span>
+    </div>
+
+    <div class="notes"><strong>Youth representation: 0.44×</strong><br>8.9% of recorded voters were 18–29, compared with 20.3% of estimated citizen voting-age residents. A ratio of 1.00× indicates proportional representation.</div>
+<div class="notes">Source: supplied Defiance City Census estimates and preliminary Ohio voter-file history. Voter counts use Defiance County precincts labeled DEFIANCE CITY as a proxy for city boundaries. CVAP means citizen voting-age population. Pale icons show the difference between the Census estimate and the recorded count. Icons are rounded independently by cohort.</div></section>
+<div class="county-analysis"><div class="section-label">Defiance County voter-file analysis</div>
+      <div class="metric-grid">
+        <article class="metric-card">
+          <div class="metric-label">2026 recorded voters</div>
+          <div class="metric-value">14,934</div>
+          <div class="metric-detail">Current voter-file history</div>
+        </article>
+        <article class="metric-card yellow">
+          <div class="metric-label">Change from 2022</div>
+          <div class="metric-value">+16.5%</div>
+          <div class="metric-detail">2,116 more recorded participants</div>
+        </article>
+        <article class="metric-card pink">
+          <div class="metric-label">Ages 18–29 recorded voters</div>
+          <div class="metric-value">1,270</div>
+          <div class="metric-detail">Up 37.6% from 923 in 2022</div>
+        </article>
+        <article class="metric-card lav">
+          <div class="metric-label">Youth share of recorded voters</div>
+          <div class="metric-value">8.5%</div>
+          <div class="metric-detail">Up 1.3 percentage points</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-label">Precincts with recorded participation</div>
+          <div class="metric-value">33</div>
+          <div class="metric-detail">All represented Defiance precincts</div>
+        </article>
+      </div>
+
+      <div class="section-label">Who participated?</div>
+      <div class="story-grid">
+        <section class="chart-card">
+          <div class="chart-title-row">
+            <div>
+              <h3>Recorded participation by age</h3>
+              <p class="chart-sub" id="age-chart-sub">Counts in the current voter file. Hover for exact values.</p>
+            </div>
+            <div class="view-toggle" aria-label="Choose chart view">
+              <button class="active" data-view="count">Count</button>
+              <button data-view="share">Share</button>
+              <button data-view="change">Change</button>
+            </div>
+          </div>
+          <div id="age-chart" role="img" aria-label="Age group comparison of recorded voters in 2022 and 2026"></div>
+        </section>
+
+        <aside class="representation-panel">
+          <section class="share-card">
+            <h3>Youth share grew</h3>
+            <div class="share-compare">
+              <div class="share-box first">
+                <div class="share-year">2022</div>
+                <div class="share-value">7.2%</div>
+              </div>
+              <div class="share-box second">
+                <div class="share-year">2026</div>
+                <div class="share-value">8.5%</div>
+              </div>
+            </div>
+            <div class="share-change"><strong>+1.3 percentage points</strong><br>about an 18% relative increase in youth share.</div>
+          </section>
+
+          <section class="pending-card">
+            <div class="pending-tag">Next data needed</div>
+            <h3>The representation ratio</h3>
+            <div class="formula">8.5% youth voter share<br>÷<br>eligible youth population share</div>
+            <p>The current file shows young voters’ share of recorded participation. Add Defiance County’s eligible 18–29 population share to measure whether young people were proportionally represented.</p>
+          </section>
+        </aside>
+      </div>
+
+      <div class="bottom-grid">
+        <section class="chart-card">
+          <h3>Recorded participation over time</h3>
+          <p class="chart-sub">Presidential years are included for context and are expected to be higher.</p>
+          <div id="trend-chart" role="img" aria-label="Recorded participation in Defiance County from 2018 to 2026"></div>
+        </section>
+        <section class="readout">
+          <h3>What this says now</h3>
+          <p>Young adults recorded a <strong>37.6% increase</strong>, more than twice the countywide increase of 16.5%.</p>
+          <p>Their share of recorded participants rose from 7.2% to 8.5%. That is the stronger signal for Who Decides because it shows youth gaining ground relative to the full electorate.</p>
+          <p>Voters age 75+ increased even more, by 58.5%. The early file does not support a claim that young voters uniquely drove the increase.</p>
+        </section>
+      </div>
+
+      <div class="section-label">Data status</div>
+      <section class="method">
+        <h3>Read as recorded participation, not certified turnout</h3>
+        <p>The 2026 count comes from current voter-file history and has not been verified against Defiance County’s certified total. Historical counts exclude people no longer present on the voter rolls.</p>
+        <p class="warning">Use “increase in recorded participation among voters in the current file.” Avoid describing the 16.5% as a confirmed increase in county turnout.</p>
+      </section>
+    </div>
+
+    </div><footer>
+      Source: STATE_SENATE_01 work-in-progress voter-file analysis. Defiance County is the only county with 2026 history in the current ten-county file. Mockup follows the Who Decides visual system and is intended for review, not publication.
+    </footer>
+  </main>
+
+  <script>
+    const COLORS = {
+      navy: '#071a3d', paper: '#f8f3e9', yellow: '#ffd31f', orange: '#ff6c2f',
+      pink: '#ef5ba1', lav: '#aeb3ff', white: '#fffdf8', muted: '#5d6880'
+    };
+    const ageGroups = ['18–29', '30–34', '35–44', '45–54', '55–64', '65–74', '75+'];
+    const voters2022 = [923, 593, 1757, 2054, 2770, 3059, 1662];
+    const voters2026 = [1270, 670, 1796, 2266, 2744, 3553, 2635];
+    const total2022 = 12818;
+    const total2026 = 14934;
+    const shares2022 = voters2022.map(v => v / total2022 * 100);
+    const shares2026 = voters2026.map(v => v / total2026 * 100);
+    const changes = voters2026.map((v, i) => (v / voters2022[i] - 1) * 100);
+
+    const baseLayout = {
+      paper_bgcolor: COLORS.white,
+      plot_bgcolor: COLORS.white,
+      font: { family: 'Open Sans, sans-serif', color: COLORS.navy, size: 11 },
+      margin: { l: 74, r: 20, t: 20, b: 46 },
+      showlegend: true,
+      legend: { orientation: 'h', x: 0, y: 1.12, font: { size: 10 } },
+      hoverlabel: { bgcolor: COLORS.navy, bordercolor: COLORS.pink, font: { color: 'white', family: 'Open Sans' } },
+      bargap: .22,
+      bargroupgap: .08
+    };
+    const config = {
+      responsive: true,
+      displaylogo: false,
+      modeBarButtonsToRemove: ['select2d', 'lasso2d', 'zoomIn2d', 'zoomOut2d', 'autoScale2d']
+    };
+
+    function countChart() {
+      return {
+        data: [
+          {
+            type: 'bar', orientation: 'h', name: '2022', y: ageGroups, x: voters2022,
+            marker: { color: ageGroups.map((_, i) => i === 0 ? '#d8d4ff' : COLORS.lav), line: { color: COLORS.navy, width: .7 } },
+            customdata: voters2022.map((v, i) => [ageGroups[i], v]),
+            hovertemplate: '<b>%{customdata[0]}</b><br>2022: %{x:,} recorded voters<extra></extra>'
+          },
+          {
+            type: 'bar', orientation: 'h', name: '2026', y: ageGroups, x: voters2026,
+            marker: { color: ageGroups.map((_, i) => i === 0 ? COLORS.pink : COLORS.orange), line: { color: COLORS.navy, width: .7 } },
+            customdata: voters2026.map((v, i) => [ageGroups[i], changes[i]]),
+            hovertemplate: '<b>%{customdata[0]}</b><br>2026: %{x:,} recorded voters<br>Change: %{customdata[1]:+.1f}%<extra></extra>'
+          }
+        ],
+        layout: {
+          ...baseLayout,
+          barmode: 'group',
+          xaxis: { title: 'Recorded voters', rangemode: 'tozero', gridcolor: '#dedbd2', zeroline: false, tickformat: ',d' },
+          yaxis: { autorange: 'reversed', categoryorder: 'array', categoryarray: ageGroups }
+        },
+        subtitle: 'Counts in the current voter file. Hover for exact values.'
+      };
+    }
+
+    function shareChart() {
+      return {
+        data: [
+          {
+            type: 'bar', orientation: 'h', name: '2022', y: ageGroups, x: shares2022,
+            marker: { color: ageGroups.map((_, i) => i === 0 ? '#d8d4ff' : COLORS.lav), line: { color: COLORS.navy, width: .7 } },
+            hovertemplate: '<b>%{y}</b><br>2022 share: %{x:.1f}%<extra></extra>'
+          },
+          {
+            type: 'bar', orientation: 'h', name: '2026', y: ageGroups, x: shares2026,
+            marker: { color: ageGroups.map((_, i) => i === 0 ? COLORS.pink : COLORS.orange), line: { color: COLORS.navy, width: .7 } },
+            customdata: shares2026.map((v, i) => v - shares2022[i]),
+            hovertemplate: '<b>%{y}</b><br>2026 share: %{x:.1f}%<br>Shift: %{customdata:+.1f} pts<extra></extra>'
+          }
+        ],
+        layout: {
+          ...baseLayout,
+          barmode: 'group',
+          xaxis: { title: 'Share of recorded voters', rangemode: 'tozero', gridcolor: '#dedbd2', zeroline: false, ticksuffix: '%' },
+          yaxis: { autorange: 'reversed', categoryorder: 'array', categoryarray: ageGroups }
+        },
+        subtitle: 'Each age group’s share of all recorded participants in the county.'
+      };
+    }
+
+    function changeChart() {
+      return {
+        data: [{
+          type: 'bar', orientation: 'h', y: ageGroups, x: changes,
+          marker: {
+            color: changes.map((v, i) => i === 0 ? COLORS.pink : (v < 0 ? COLORS.lav : COLORS.yellow)),
+            line: { color: COLORS.navy, width: 1 }
+          },
+          text: changes.map(v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`),
+          textposition: 'outside',
+          cliponaxis: false,
+          hovertemplate: '<b>%{y}</b><br>Change from 2022: %{x:+.1f}%<extra></extra>'
+        }],
+        layout: {
+          ...baseLayout,
+          showlegend: false,
+          margin: { ...baseLayout.margin, r: 56 },
+          xaxis: { title: 'Change in recorded voters since 2022', gridcolor: '#dedbd2', zeroline: true, zerolinecolor: COLORS.navy, ticksuffix: '%' },
+          yaxis: { autorange: 'reversed', categoryorder: 'array', categoryarray: ageGroups }
+        },
+        subtitle: 'Relative change in recorded participation. Youth grew 37.6%; age 75+ grew 58.5%.'
+      };
+    }
+
+    function renderAgeChart(view) {
+      const chart = view === 'share' ? shareChart() : view === 'change' ? changeChart() : countChart();
+      document.getElementById('age-chart-sub').textContent = chart.subtitle;
+      Plotly.react('age-chart', chart.data, chart.layout, config);
+    }
+
+    document.querySelectorAll('.view-toggle button').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', b === button));
+        renderAgeChart(button.dataset.view);
+      });
+    });
+
+    renderAgeChart('count');
+
+    Plotly.newPlot('trend-chart', [{
+      type: 'scatter',
+      mode: 'lines+markers+text',
+      x: [2018, 2020, 2022, 2024, 2026],
+      y: [12059, 17577, 12818, 18839, 14934],
+      text: ['12,059', '17,577', '12,818', '18,839', '14,934'],
+      textposition: ['bottom center', 'top center', 'bottom center', 'top center', 'top center'],
+      line: { color: COLORS.pink, width: 4 },
+      marker: { color: [COLORS.yellow, COLORS.orange, COLORS.yellow, COLORS.orange, COLORS.pink], size: 13, line: { color: COLORS.navy, width: 2 } },
+      hovertemplate: '<b>%{x}</b><br>%{y:,} recorded voters<extra></extra>'
+    }], {
+      paper_bgcolor: COLORS.white,
+      plot_bgcolor: COLORS.white,
+      font: { family: 'Open Sans, sans-serif', color: COLORS.navy, size: 10 },
+      margin: { l: 50, r: 14, t: 14, b: 22 },
+      xaxis: { tickmode: 'array', tickvals: [2018, 2020, 2022, 2024, 2026], fixedrange: true, showgrid: false },
+      yaxis: { rangemode: 'tozero', tickformat: ',d', gridcolor: '#dedbd2', zeroline: false, fixedrange: true },
+      showlegend: false,
+      hoverlabel: { bgcolor: COLORS.navy, bordercolor: COLORS.pink, font: { color: 'white', family: 'Open Sans' } }
+    }, config);
+  </script>
+<script>{const cohorts = [{"age":"18–29","population":56,"voters":11},{"age":"30–44","population":64,"voters":22},{"age":"45–64","population":80,"voters":38},{"age":"65+","population":75,"voters":53}];
+
+    const columns = 8;
+    const slots = Math.ceil(Math.max(...cohorts.map(c => c.population)) / columns) * columns;
+    const xStep = 0.095;
+    const yStep = 0.79;
+    const people = [];
+
+    cohorts.forEach((cohort, cohortIndex) => {
+      const rows = slots / columns;
+      for (let row = 0; row < rows; row += 1) {
+        const remaining = slots - row * columns;
+        const count = Math.min(columns, remaining);
+        const offset = (columns - count) / 2;
+        for (let column = 0; column < count; column += 1) {
+          const index = row * columns + column;
+          people.push({
+            x: cohortIndex + (column + offset - (columns - 1) / 2) * xStep,
+            y: row * yStep,
+            age: cohort.age,
+            status: index < cohort.voters ? 'Voted' : 'Remainder of estimated CVAP',
+            color: index < cohort.voters ? '#ef5ba1' : index < cohort.population ? '#f8f3e9' : 'rgba(248,243,233,0.12)', filler: index >= cohort.population
+          });
+        }
+      }
+    });
+
+    const traceFor = (status, symbol, size, yOffset, hover) => {
+      const subset = people.filter(person => !person.filler && person.status === status);
+      return {
+        type: 'scatter',
+        mode: 'markers',
+        x: subset.map(person => person.x),
+        y: subset.map(person => person.y + yOffset),
+        customdata: subset.map(person => [person.age, person.status]),
+        marker: {
+          color: subset.map(person => person.color),
+          size,
+          symbol,
+          line: { width: 0 }
+        },
+        hovertemplate: hover
+          ? '<b>Age %{customdata[0]}</b><br>%{customdata[1]}<br>≈50 people<extra></extra>'
+          : '<extra></extra>',
+        hoverinfo: hover ? 'text' : 'skip',
+        showlegend: false,
+        cliponaxis: false
+      };
+    };
+
+    const traces = [
+      traceFor('Remainder of estimated CVAP', 'square', 17, 0, true),
+      traceFor('Remainder of estimated CVAP', 'circle', 8, 0.22, false),
+      traceFor('Voted', 'square', 17, 0, true),
+      traceFor('Voted', 'circle', 8, 0.22, false)
+    ];
+
+    const layout = {
+      autosize: true,
+      margin: { l: 12, r: 12, t: 26, b: 12 },
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: 'Open Sans, sans-serif', color: '#f8f3e9' },
+      hoverlabel: {
+        bgcolor: '#14151f',
+        bordercolor: '#8b7fd9',
+        font: { family: 'Public Sans, sans-serif', color: '#f8f3e9', size: 13 }
+      },
+      xaxis: {
+        range: [-0.52, 3.52],
+        fixedrange: true,
+        visible: false
+      },
+      yaxis: {
+        range: [-0.45, 7.65],
+        fixedrange: true,
+        visible: false
+      },
+      showlegend: false,
+      dragmode: false
+    };
+
+    const config = {
+      responsive: true,
+      displaylogo: false,
+      scrollZoom: false,
+      modeBarButtonsToRemove: [
+        'zoom2d', 'pan2d', 'select2d', 'lasso2d',
+        'zoomIn2d', 'zoomOut2d', 'autoScale2d', 'resetScale2d'
+      ],
+      toImageButtonOptions: {
+        format: 'png',
+        filename: 'who-shows-up-2026',
+        width: 1200,
+        height: 1500,
+        scale: 1
+      }
+    };
+
+    
+layout.shapes = people.map(({x,y,color}) => ({
+  type:'path', xref:'x', yref:'y', fillcolor:color, line:{width:0},
+  path: 'M -2,6 C -2,8.7 2,8.7 2,6 C 2,3.3 -2,3.3 -2,6 Z M -3.6,-4 L -3.6,-1 C -3.6,3 3.6,3 3.6,-1 L 3.6,-4 Q 3.6,-5 2.6,-5 L -2.6,-5 Q -3.6,-5 -3.6,-4 Z',
+  xsizemode:'pixel', ysizemode:'pixel', xanchor:x, yanchor:y
+}));
+const targets=traces.filter((_,i)=>i%2===0);
+targets.forEach(trace=>{trace.marker.opacity=0.01;});
+Plotly.newPlot('people-chart', targets, layout, config);
+
+  }</script></body>
+</html>
